@@ -75,3 +75,8 @@ Laboratory, Russian Research Center for Radiology and Surgical Technologies name
 acad. A. M. Granov.
 
 To cite the program, use the data in [CITATION.cff](CITATION.cff).
+
+## Licence
+
+[MIT](LICENSE). The program icon and the photographs, in `Sample Images` and in the
+pictures of the documentation, are not covered by this licence.

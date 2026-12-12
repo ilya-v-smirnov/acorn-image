@@ -476,7 +476,8 @@ class MainWindow(QMainWindow):
             "About Acorn Image",
             f"<h3>Acorn Image {QApplication.applicationVersion()}</h3>"
             "<p>Wound healing, confluence and cell counting measurements "
-            "for microscopy images.</p><p>Ilya V. Smirnov</p>",
+            "for microscopy images.</p>"
+            "<p>© 2019-2026 Ilya V. Smirnov. MIT licence.</p>",
         )
 
     def _restore_layout(self) -> None:

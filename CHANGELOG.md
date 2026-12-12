@@ -19,6 +19,7 @@ original program on the sample images, except where noted below.
 - Results in micrometres when the pixel size is known.
 - Wounds that run horizontally.
 - CSV files for Excel with either a decimal point or a decimal comma.
+- The MIT licence.
 
 ### Changed
 

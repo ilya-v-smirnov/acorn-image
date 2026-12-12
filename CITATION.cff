@@ -9,6 +9,7 @@ abstract: >-
 authors:
   - family-names: Smirnov
     given-names: Ilya V.
+license: MIT
 repository-code: https://github.com/ilya-v-smirnov/acorn-image
 keywords:
   - microscopy

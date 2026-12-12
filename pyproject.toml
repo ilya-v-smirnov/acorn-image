@@ -8,6 +8,8 @@ version = "1.0.0.dev0"
 description = "Wound healing, confluence and cell counting measurements for microscopy images"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Ilya V. Smirnov" }]
 keywords = ["microscopy", "wound healing assay", "cell counting", "confluence"]
 classifiers = [
