@@ -3,7 +3,9 @@
 DESCRIPTION
 ===========
 
-This program allows cells counting (Cell Counter) and estimation of wound size for wound healing assay (Wound assay) in jpeg photos.
+This program counts cells (Cell Counter), estimates wound size in the wound healing assay (Wound Assay) and measures confluence (Cell Confluent) in microscopy images.
+
+A new version is in progress: the analysis is being separated from the graphical interface, which will move to PySide6. See [CHANGELOG.md](CHANGELOG.md).
 
 
 AUTHOR INFORMATION
@@ -15,17 +17,23 @@ Hybridoma Technology Laboratory, Russian Research Center for Radiology and Surgi
 
 REQUIREMENTS
 ============
-* Python 3.7.1
-* Pillow 5.3.0
-* numpy 1.15.4+mkl
-* matplotlib 3.0.2
-* PyQt5 5.11.3
-* scipy 1.1.0
-* scikit-image 0.14.1
+Python 3.12 or newer. To install the dependencies, run in the project folder:
+
+    python -m pip install -e ".[legacy]"
 
 
 USAGE
 =====
 
 To start the application, run:
-python .\acorn_app.py
+
+    python acorn_app.py
+
+
+DEVELOPMENT
+===========
+
+    python -m pip install -e . --group dev
+    python -m pytest
+    ruff check src tests tools
+    mypy

@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "acorn-image"
+version = "1.0.0.dev0"
+description = "Wound healing, confluence and cell counting measurements for microscopy images"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Ilya V. Smirnov" }]
+keywords = ["microscopy", "wound healing assay", "cell counting", "confluence"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pillow>=11.0",
+    "scikit-image>=0.26",
+    "scipy>=1.14",
+]
+
+[project.urls]
+Repository = "https://github.com/ilya-v-smirnov/acorn-image"
+
+[project.optional-dependencies]
+# Needed only by the original Tkinter interface in acorn/.
+legacy = ["matplotlib>=3.9"]
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.11"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/acorn_image"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["acorn_image"]
+branch = true
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["acorn", "acorn_app.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "D", "SIM", "PTH", "RUF", "NPY"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+untyped_calls_exclude = ["skimage", "scipy"]
+
+[[tool.mypy.overrides]]
+module = ["skimage.*", "scipy.*"]
+ignore_missing_imports = true
