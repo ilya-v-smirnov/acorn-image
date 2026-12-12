@@ -26,6 +26,7 @@ original program on the sample images, except where noted below.
   brightness; it used to be the red channel. Gray images are not affected.
 - In `Contrast` mode, pixels exactly at the threshold now count as cells. They
   used to count as background, which slightly underestimated the cell area.
+- Touching cells are separated by one line in the outlined image instead of two.
 - Report columns have names that include the unit, such as `wound_area_pct`.
 - Outlined images are saved as PNG instead of JPEG.
 - Contrast must be above 0. Use inversion instead of negative contrast.
