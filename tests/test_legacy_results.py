@@ -1,4 +1,8 @@
-"""The rewritten core must reproduce the numbers of the original program."""
+"""The rewritten core must reproduce the numbers of the original program.
+
+``data/legacy_baseline.json`` was recorded with the original analysis code of 2019
+(revision bfe6776), changed only as needed to run on current libraries.
+"""
 
 import csv
 import json

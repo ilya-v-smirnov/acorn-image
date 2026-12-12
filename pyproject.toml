@@ -19,6 +19,7 @@ classifiers = [
 dependencies = [
     "numpy>=2.0",
     "pillow>=11.0",
+    "pyside6-essentials>=6.8",
     "scikit-image>=0.26",
     "scipy>=1.14",
 ]
@@ -26,12 +27,11 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/ilya-v-smirnov/acorn-image"
 
-[project.optional-dependencies]
-# Needed only by the original Tkinter interface in acorn/.
-legacy = ["matplotlib>=3.9"]
+[project.gui-scripts]
+acorn-image = "acorn_image.gui.app:main"
 
 [dependency-groups]
-dev = ["mypy>=1.15", "pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.11"]
+dev = ["mypy>=1.15", "pytest>=8.3", "pytest-cov>=6.0", "pytest-qt>=4.4", "ruff>=0.11"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/acorn_image"]
@@ -44,6 +44,8 @@ testpaths = ["tests"]
 pythonpath = ["tests"]
 addopts = "--strict-markers --strict-config"
 filterwarnings = ["error"]
+qt_api = "pyside6"
+faulthandler_timeout = 120
 
 [tool.coverage.run]
 source = ["acorn_image"]
@@ -51,7 +53,6 @@ branch = true
 
 [tool.ruff]
 line-length = 88
-extend-exclude = ["acorn", "acorn_app.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "D", "SIM", "PTH", "RUF", "NPY"]

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 from PIL import Image as PILImage
+from PIL import UnidentifiedImageError
 
 from acorn_image.core.errors import ImageLoadError
 
@@ -79,6 +80,10 @@ def load_image(path: str | Path) -> Image:
                     "Export the frame to be analysed as a separate image."
                 )
             pixels = _to_eight_bit(file)
+    except UnidentifiedImageError as error:
+        raise ImageLoadError(
+            f"Cannot read {path.name}. It is damaged or not an image."
+        ) from error
     except (OSError, SyntaxError, ValueError, PILImage.DecompressionBombError) as error:
         raise ImageLoadError(f"Cannot read {path.name} as an image: {error}") from error
     return Image(pixels, path)

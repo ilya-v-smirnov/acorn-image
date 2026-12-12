@@ -2,12 +2,19 @@
 
 ## 1.0.0 (unreleased)
 
-The analysis is now a library, `acorn_image.core`, that works without the
-graphical interface. With the same settings it gives the same results as the
+The interface is new and built with PySide6. The analysis is now a library,
+`acorn_image.core`, that works without it. With the same settings it gives the same results as the
 original program on the sample images, except where noted below.
 
 ### Added
 
+- One window for all three assays, with images, settings, results and the report
+  side by side. Each assay keeps its own settings and report.
+- Zooming and moving the image, and an outline that can be hidden or recoloured.
+- Analysis in the background, with progress and a way to stop.
+- A warning when settings have changed since the result was calculated, and a
+  question before an unsaved report is lost.
+- Light and dark appearance, following the system.
 - PNG, TIFF and BMP images, including 16-bit gray ones.
 - Results in micrometres when the pixel size is known.
 - Wounds that run horizontally.
@@ -20,10 +27,15 @@ original program on the sample images, except where noted below.
 - In `Contrast` mode, pixels exactly at the threshold now count as cells. They
   used to count as background, which slightly underestimated the cell area.
 - Report columns have names that include the unit, such as `wound_area_pct`.
+- Outlined images are saved as PNG instead of JPEG.
 - Contrast must be above 0. Use inversion instead of negative contrast.
 
 ### Fixed
 
+- Outline width and colour can be changed. The old window for them stopped the
+  program from working.
+- Analysing all images works with subfolders and with a single image.
+- Scrolling over the settings no longer changes them by accident.
 - A damaged image no longer stops the analysis of the images after it.
 - Saving a report no longer changes the report or lets duplicates into it.
 - The image slice can be shown at the very bottom of the image.

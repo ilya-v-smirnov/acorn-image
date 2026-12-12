@@ -55,7 +55,7 @@ class Report:
         Returns:
             Whether the row was added.
         """
-        row: Row = {"file": str(path), **flatten(params), **measurements}
+        row: Row = {"file": str(path), **measurements, **flatten(params)}
         if any(_same(row, existing) for existing in self._rows):
             return False
         self._rows.append(row)

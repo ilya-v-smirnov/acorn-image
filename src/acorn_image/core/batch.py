@@ -16,11 +16,13 @@ class BatchItem[Result]:
         path: The image file.
         result: The analysis result, if it succeeded.
         error: What went wrong, if it did not.
+        image: The analysed image, if it could be read.
     """
 
     path: Path
     result: Result | None = None
     error: str | None = None
+    image: Image | None = None
 
 
 def run_batch[Params, Result](
@@ -34,11 +36,14 @@ def run_batch[Params, Result](
     progress between items or stop early.
     """
     for path in paths:
+        image = None
         try:
-            result = analyze(load_image(path), params)
+            image = load_image(path)
+            result = analyze(image, params)
         except AcornError as error:
-            yield BatchItem(path, error=str(error))
+            yield BatchItem(path, error=str(error), image=image)
         except Exception as error:  # one bad image must not lose the others
-            yield BatchItem(path, error=f"Unexpected {type(error).__name__}: {error}")
+            message = f"Unexpected {type(error).__name__}: {error}"
+            yield BatchItem(path, error=message, image=image)
         else:
-            yield BatchItem(path, result=result)
+            yield BatchItem(path, result=result, image=image)

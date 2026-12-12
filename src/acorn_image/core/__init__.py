@@ -19,7 +19,7 @@ from acorn_image.core.errors import (
 )
 from acorn_image.core.files import IMAGE_EXTENSIONS, find_images, unused_path
 from acorn_image.core.images import Image, load_image
-from acorn_image.core.overlay import draw_outline, save_image
+from acorn_image.core.overlay import draw_outline, outline_mask, save_image
 from acorn_image.core.report import CsvStyle, Report
 from acorn_image.core.threshold import Mode, Threshold
 from acorn_image.core.wound import (
@@ -60,6 +60,7 @@ __all__ = [
     "draw_outline",
     "find_images",
     "load_image",
+    "outline_mask",
     "run_batch",
     "save_image",
     "unused_path",
