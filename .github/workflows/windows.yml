@@ -31,9 +31,9 @@ jobs:
           $images = "$PWD\Sample Images"
           packaging\check_windows.ps1 $program "$images\Wounds" "Wound healing" 7 "46.9 %"
           packaging\check_windows.ps1 $program "$images\Confluent" "Confluence" 4 "37.0 %"
-          python -c "import sys; sys.path.insert(0, 'tests'); from samples import restored_cells; restored_cells('03').save('build/03.png')"
           New-Item -ItemType Directory build\cells | Out-Null
-          Move-Item build\03.png build\cells
+          python -c "import sys; sys.path.insert(0, 'tests'); from samples import restored_cells; restored_cells('03').save('build/cells/03.png')"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           packaging\check_windows.ps1 $program "$PWD\build\cells" "Cell counter" 1 "2014"
       - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'

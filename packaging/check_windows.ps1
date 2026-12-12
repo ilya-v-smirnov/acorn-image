@@ -14,8 +14,10 @@ $everything = [System.Windows.Automation.Condition]::TrueCondition
 $descendants = [System.Windows.Automation.TreeScope]::Descendants
 
 # The program must not need an installed Python.
+$path = $env:PATH
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-$process = Start-Process -FilePath $Program -ArgumentList "`"$Images`"" -PassThru
+try { $process = Start-Process -FilePath $Program -ArgumentList "`"$Images`"" -PassThru }
+finally { $env:PATH = $path }
 
 function Find-Element([string] $Name, [int] $Seconds = 60) {
     $deadline = (Get-Date).AddSeconds($Seconds)
