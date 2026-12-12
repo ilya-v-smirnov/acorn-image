@@ -81,8 +81,15 @@ class WoundParams(FreeSpaceParams):
 
 @dataclass(frozen=True, kw_only=True)
 class ConfluenceParams(FreeSpaceParams):
-    """Settings of the confluence assay: the shared ones with finer defaults."""
+    """Settings of the confluence assay: the shared ones with other defaults.
 
+    The areas are finer, and local contrast is not evened out, because this
+    amplifies the noise between sparse cells until it looks like texture.
+    """
+
+    correction: Correction = field(
+        default_factory=lambda: Correction(contrast=1.2, blur_radius=1)
+    )
     smoothing_radius: int = 3
     min_free_area_pct: float = 0.1
     min_cell_area_pct: float = 0.05

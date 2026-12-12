@@ -186,6 +186,35 @@ def test_wound_in_micrometres():
     assert result.area_um2 == pytest.approx(4 * result.free.sum())
 
 
+def culture(cells):
+    """Draw textured cells on a slightly noisy background, and where they are."""
+    rng = np.random.default_rng(1)
+    rows, columns = np.indices((600, 800))
+    covered = np.zeros(rows.shape, dtype=bool)
+    centres = zip(rng.uniform(30, 570, cells), rng.uniform(30, 770, cells), strict=True)
+    for row, column in centres:
+        covered |= (rows - row) ** 2 + (columns - column) ** 2 <= 22**2
+    pixels = rng.normal(150, np.where(covered, 40, 2))
+    return Image(np.clip(pixels, 0, 255).astype(np.uint8)), 100 * covered.mean()
+
+
+def test_confluence_of_a_sparse_culture():
+    image, covered_pct = culture(cells=25)
+
+    result = analyze_confluence(image, ConfluenceParams())
+
+    assert result.confluence_pct == pytest.approx(covered_pct, abs=3)
+
+
+@pytest.mark.parametrize("cells", [0, 3])
+def test_a_higher_offset_handles_nearly_empty_images(cells):
+    image, covered_pct = culture(cells)
+
+    result = analyze_confluence(image, ConfluenceParams(offset_pct=1))
+
+    assert result.confluence_pct == pytest.approx(covered_pct, abs=0.5)
+
+
 def test_dark_stained_cells():
     pixels = np.full((200, 200), 220, dtype=np.uint8)
     pixels[:, :50] = 40

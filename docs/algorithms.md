@@ -75,19 +75,30 @@ instead of 6 px, two of the seven results drop by 9 and 21 points, because part 
 wound is lost. Use the same settings for all images of an experiment.
 
 **Confluence.** This assay is much more sensitive. The table shows the confluence of
-the sample images with default settings and after one small change:
+the sample images with default settings and after one change:
 
-| Image | Default | Offset −0.5 % | Offset +0.5 % | Local contrast not evened out |
+| Image | Default | Offset −0.5 % | Offset +0.5 % | Local contrast evened out |
 | --- | ---: | ---: | ---: | ---: |
-| 01 | 51.3 % | 56.7 % | 45.0 % | 45.0 % |
-| 02 | 35.1 % | 78.3 % | 21.9 % | 17.5 % |
-| 03 | 41.3 % | 44.1 % | 37.6 % | 35.4 % |
-| 04 | 44.2 % | 47.2 % | 41.3 % | 37.0 % |
+| 01 | 45.0 % | 51.5 % | 39.0 % | 51.3 % |
+| 02 | 17.5 % | 29.4 % | 14.0 % | 35.1 % |
+| 03 | 35.4 % | 42.5 % | 29.9 % | 41.3 % |
+| 04 | 37.0 % | 41.3 % | 32.8 % | 44.2 % |
 
-Image 02 has few cells, and its default result is wrong: the outline includes large
-empty areas. Evening out the contrast amplifies the noise there until it looks like
-texture. **Turn off "Even out local contrast" for sparse cultures**, and compare only
-results obtained with the same settings.
+Whether to even out the local contrast depends on the images:
+
+- **Off, the default,** suits sparse cultures. Image 02 has few cells, and evening out the
+  contrast amplifies the noise between them until it looks like texture. The outline then
+  includes large empty areas.
+- **On** suits uneven lighting. Image 03 has a dark corner where the default settings miss
+  some of the cells.
+
+**Nearly empty images give results that are far too high, up to 100 %.** The `Mean`
+threshold is the average texture of the image. If there are hardly any cells, this is
+the noise of the background, which is then taken for cells. In simulated images this
+happened when cells covered less than about 5 % of the image, or 10 % with strong noise.
+A threshold offset of +1 % corrected it. The original program had the same limitation.
+
+Compare only results obtained with the same settings.
 
 ## Cell counter
 
@@ -127,8 +138,8 @@ Version 1.0 is a rewrite of a program from 2019. Its results were compared with 
 reports saved in the folder `Sample Images` at that time:
 
 - **Wounds.** The area of the seven wounds differs by at most 0.1 percentage points.
-- **Confluence.** There is no report from 2019. The results equal those of the original
-  code running on current libraries.
+- **Confluence.** There is no report from 2019. With local contrast evened out, as was the
+  default then, the results equal those of the original code running on current libraries.
 - **Cells.** The original photographs are lost. Only copies with outlines drawn on them
   remain, from which the photographs were restored approximately. They give 2014 cells
   instead of 2016, and 437 instead of 435. The restoration alone changes the counts by

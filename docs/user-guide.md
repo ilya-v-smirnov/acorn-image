@@ -73,11 +73,15 @@ objective and the camera, and is often stored with the original image.
 ![The confluence assay](images/window_confluence.jpg)
 
 Measures the share of the image covered by cells. The settings are the same as for
-wounds, with finer default values.
+wounds, with different default values.
 
 **Check every outline.** This assay reacts strongly to small changes of the settings. If
-there are few cells and the outline includes empty areas, turn off **Even out local
-contrast**. See [how reliable it is](algorithms.md#how-reliable-is-it).
+the lighting is uneven and cells in dark areas are missed, turn on **Even out local
+contrast**. Leave it off if there are few cells, or empty areas may be taken for cells.
+
+**Images with hardly any cells** can give results close to 100 %. Raise the **Threshold
+offset** to 1 %, and use it for all images you compare. See
+[how reliable it is](algorithms.md#how-reliable-is-it).
 
 ## Cell counter
 

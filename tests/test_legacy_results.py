@@ -68,11 +68,17 @@ def test_wound(name):
     assert result.width_px == pytest.approx(float(reported["wound_width"]), abs=1.5)
 
 
+# The original program evened out local contrast by default.
+CONFLUENCE = ConfluenceParams(
+    correction=Correction(contrast=1.2, blur_radius=1, equalize=True)
+)
+
+
 @pytest.mark.parametrize("name", BASELINE["confluence"])
 def test_confluence(name):
     image = load_image(SAMPLES / "Confluent" / name)
 
-    result = analyze_confluence(image, ConfluenceParams())
+    result = analyze_confluence(image, CONFLUENCE)
 
     expected = BASELINE["confluence"][name]["confluence_pct"]
     assert result.confluence_pct == pytest.approx(expected, abs=0.005)

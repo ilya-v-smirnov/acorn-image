@@ -3,8 +3,9 @@
 ## 1.0.0 (unreleased)
 
 The interface is new and built with PySide6. The analysis is now a library,
-`acorn_image.core`, that works without it. With the same settings it gives the same results as the
-original program on the sample images, except where noted below.
+`acorn_image.core`, that works without it. With the same
+settings it gives the same results as the original program on the sample images,
+except where noted below.
 
 ### Added
 
@@ -27,6 +28,10 @@ original program on the sample images, except where noted below.
   brightness; it used to be the red channel. Gray images are not affected.
 - In `Contrast` mode, pixels exactly at the threshold now count as cells. They
   used to count as background, which slightly underestimated the cell area.
+- The confluence assay no longer evens out local contrast by default, because empty
+  areas between sparse cells were taken for cells. Confluence is lower as a result:
+  by 6 to 7 percentage points on three sample images and by 18 on the fourth. Turn
+  the setting on to compare with older results.
 - Touching cells are separated by one line in the outlined image instead of two.
 - Report columns have names that include the unit, such as `wound_area_pct`.
 - Outlined images are saved as PNG instead of JPEG.
