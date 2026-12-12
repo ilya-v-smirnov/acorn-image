@@ -5,7 +5,8 @@ from PIL import Image, ImageEnhance
 from PIL.ImageOps import invert
 from PIL.ImageFilter import GaussianBlur
 from skimage.filters import threshold_otsu, threshold_mean, threshold_minimum
-from skimage.morphology import watershed, binary_opening, binary_closing
+from skimage.segmentation import watershed
+from skimage.morphology import binary_opening, binary_closing
 from skimage.morphology import disk, remove_small_objects
 from scipy import ndimage as ndi
 from skimage.filters import sobel, roberts

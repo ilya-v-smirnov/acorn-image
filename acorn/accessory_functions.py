@@ -12,10 +12,7 @@ def fig2array(fig):
     Converts matplotlib plot into numpy array.
     """
     fig.canvas.draw()
-    w, h = fig.canvas.get_width_height()
-    arr = np.frombuffer(fig.canvas.tostring_rgb(), dtype=np.uint8)
-    arr.shape = (h, w, 3)
-    return arr  
+    return np.asarray(fig.canvas.buffer_rgba())[..., :3].copy()
 
 
 def get_threshold(img, threshold_fun, offset_perc=0, **kwargs):

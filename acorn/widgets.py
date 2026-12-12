@@ -246,7 +246,7 @@ class ImageButton(ttk.Button):
         
     @staticmethod
     def _make_icon(PILimg, res):
-        img = PILimg.resize(res, Image.ANTIALIAS)
+        img = PILimg.resize(res, Image.LANCZOS)
         return img
 
     @backend_switcher
