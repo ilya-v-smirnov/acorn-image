@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If you use this program in your research, please cite it as below.
+type: software
+title: Acorn Image
+abstract: >-
+  A desktop program for microscopy images of cells. It measures the area and mean
+  width of the gap in wound healing assays, estimates confluence, and counts cells,
+  including cells that touch each other.
+authors:
+  - family-names: Smirnov
+    given-names: Ilya V.
+license: MIT
+repository-code: https://github.com/ilya-v-smirnov/acorn-image
+keywords:
+  - microscopy
+  - image analysis
+  - wound healing assay
+  - confluence
+  - cell counting
