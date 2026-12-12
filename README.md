@@ -60,13 +60,24 @@ not with manual counts. The confluence assay is sensitive to its settings, as
 python -m pip install --upgrade pip
 python -m pip install -e . --group dev
 python -m pytest
-ruff check src tests docs
+ruff check src tests docs packaging
 mypy
 ```
 
 The code consists of `acorn_image.core`, the analyses without any interface, and
 `acorn_image.gui`, the window built with PySide6. Run `python docs/make_images.py` to
 update the pictures in the documentation.
+
+To build a Windows program that runs without Python, use a new virtual environment, so that
+only the necessary libraries are included:
+
+```
+python -m pip install --upgrade pip
+python -m pip install . --group build
+python packaging/build_windows.py
+```
+
+The result is the folder `dist/Acorn Image` and a ZIP file of it.
 
 ## Author
 

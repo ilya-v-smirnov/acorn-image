@@ -22,6 +22,7 @@ except where noted below.
 - CSV files for Excel with either a decimal point or a decimal comma.
 - A warning when the confluence may be far too high because there are hardly any
   cells, also as the column `needs_check` in the report.
+- A Windows program that runs without Python can be built from the source code.
 - The MIT licence.
 
 ### Changed

@@ -33,6 +33,7 @@ Repository = "https://github.com/ilya-v-smirnov/acorn-image"
 acorn-image = "acorn_image.gui.app:main"
 
 [dependency-groups]
+build = ["pyinstaller>=6.22"]
 dev = ["mypy>=1.15", "pytest>=8.3", "pytest-cov>=6.0", "pytest-qt>=4.4", "ruff>=0.11"]
 
 [tool.hatch.build.targets.wheel]
