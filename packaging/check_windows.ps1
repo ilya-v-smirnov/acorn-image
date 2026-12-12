@@ -25,12 +25,19 @@ function Find-Element([string] $Name, [int] $Seconds = 60) {
         if ($process.HasExited) { throw "The program ended with code $($process.ExitCode)." }
         $process.Refresh()
         if ($process.MainWindowHandle -ne 0) {
-            $window = $automation::FromHandle($process.MainWindowHandle)
-            foreach ($element in $window.FindAll($descendants, $everything)) {
-                if ($element.Current.Name -eq $Name) { return $element }
+            try {
+                $window = $automation::FromHandle($process.MainWindowHandle)
+                foreach ($element in $window.FindAll($descendants, $everything)) {
+                    if ($element.Current.Name -eq $Name) { return $element }
+                }
+            }
+            catch {
+                # The window changed while it was being read: read it again.
+                $cause = $_.Exception.GetBaseException()
+                if ($cause -isnot [System.Windows.Automation.ElementNotAvailableException]) { throw }
             }
         }
-        Start-Sleep -Milliseconds 300
+        Start-Sleep -Milliseconds 100
     }
     throw "Not found in the window: $Name"
 }
