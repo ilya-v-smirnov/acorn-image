@@ -6,6 +6,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+from acorn_image import core
+
 SAMPLES = Path(__file__).resolve().parent.parent / "Sample Images"
 
 WOUND_REPORT_SETTINGS = {"disk_radius": 6, "min_objects": 7, "min_wound": 7}
@@ -53,3 +55,15 @@ def restored_cells(name: str) -> Image.Image:
         return Image.fromarray(restored)
     empty = np.zeros_like(restored)
     return Image.fromarray(np.dstack([empty, restored, empty]))
+
+
+def culture(cells):
+    """Draw textured cells on a slightly noisy background, and where they are."""
+    rng = np.random.default_rng(1)
+    rows, columns = np.indices((600, 800))
+    covered = np.zeros(rows.shape, dtype=bool)
+    centres = zip(rng.uniform(30, 570, cells), rng.uniform(30, 770, cells), strict=True)
+    for row, column in centres:
+        covered |= (rows - row) ** 2 + (columns - column) ** 2 <= 22**2
+    pixels = rng.normal(150, np.where(covered, 40, 2))
+    return core.Image(np.clip(pixels, 0, 255).astype(np.uint8)), 100 * covered.mean()

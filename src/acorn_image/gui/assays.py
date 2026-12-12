@@ -42,6 +42,7 @@ class Assay:
         mask: Turns a result into a gray image of the detected areas.
         outline_width: Default width of the outline in pixels.
         has_profile: Whether the signal along an image row can be plotted.
+        warning: Returns what to check if a result is doubtful.
     """
 
     title: str
@@ -53,6 +54,7 @@ class Assay:
     mask: Callable[[Any], NDArray[np.uint8]]
     outline_width: int
     has_profile: bool
+    warning: Callable[[Any], str | None] = lambda result: None
 
 
 _PIXEL_SIZE = Number(
@@ -175,6 +177,16 @@ def _confluence_summary(result: ConfluenceResult) -> list[tuple[str, str]]:
     return [("Confluence", f"{result.confluence_pct:.1f} %")]
 
 
+def _confluence_warning(result: ConfluenceResult) -> str | None:
+    if not result.needs_check:
+        return None
+    return (
+        "This may be far too high, because the cells hardly stand out from the "
+        "background. Check the outline. If it includes empty areas, raise the "
+        "threshold offset to 1 % and do not even out local contrast."
+    )
+
+
 def _cell_summary(result: CellCountResult) -> list[tuple[str, str]]:
     mean, sd, unit = result.mean_cell_area_px, result.sd_cell_area_px, "px"
     if result.mean_cell_area_um2 is not None and result.sd_cell_area_um2 is not None:
@@ -235,6 +247,7 @@ ASSAYS = (
         mask=_cells_white,
         outline_width=3,
         has_profile=True,
+        warning=_confluence_warning,
     ),
     Assay(
         title="Cell counter",

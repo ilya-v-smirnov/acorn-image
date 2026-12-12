@@ -20,6 +20,8 @@ except where noted below.
 - Results in micrometres when the pixel size is known.
 - Wounds that run horizontally.
 - CSV files for Excel with either a decimal point or a decimal comma.
+- A warning when the confluence may be far too high because there are hardly any
+  cells, also as the column `needs_check` in the report.
 - The MIT licence.
 
 ### Changed

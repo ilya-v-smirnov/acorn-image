@@ -84,6 +84,13 @@ def test_confluence(name):
     assert result.confluence_pct == pytest.approx(expected, abs=0.005)
 
 
+@pytest.mark.parametrize("name", BASELINE["confluence"])
+def test_confluence_of_the_samples_needs_no_check(name):
+    image = load_image(SAMPLES / "Confluent" / name)
+
+    assert not analyze_confluence(image, ConfluenceParams()).needs_check
+
+
 @pytest.mark.parametrize("name", CELLS)
 def test_cell_count(name, tmp_path):
     path = tmp_path / "cells.png"

@@ -98,6 +98,13 @@ the noise of the background, which is then taken for cells. In simulated images 
 happened when cells covered less than about 5 % of the image, or 10 % with strong noise.
 A threshold offset of +1 % corrected it. The original program had the same limitation.
 
+The program warns about such images. It repeats the analysis with a threshold offset of
+1 % and without evening out the contrast, and marks the result if less than half of the
+cells remain. In 320 simulated analyses this found every result that was far too high.
+With default settings there is no warning for the four sample images. The check works
+only in `Borders` mode, and it can also warn about correct results if the cells are pale
+or the image is strongly blurred. It does not change the result.
+
 Compare only results obtained with the same settings.
 
 ## Cell counter

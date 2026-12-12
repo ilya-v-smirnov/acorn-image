@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 import pytest
+from samples import culture
 
 from acorn_image.core import (
     AnalysisError,
@@ -186,18 +187,6 @@ def test_wound_in_micrometres():
     assert result.area_um2 == pytest.approx(4 * result.free.sum())
 
 
-def culture(cells):
-    """Draw textured cells on a slightly noisy background, and where they are."""
-    rng = np.random.default_rng(1)
-    rows, columns = np.indices((600, 800))
-    covered = np.zeros(rows.shape, dtype=bool)
-    centres = zip(rng.uniform(30, 570, cells), rng.uniform(30, 770, cells), strict=True)
-    for row, column in centres:
-        covered |= (rows - row) ** 2 + (columns - column) ** 2 <= 22**2
-    pixels = rng.normal(150, np.where(covered, 40, 2))
-    return Image(np.clip(pixels, 0, 255).astype(np.uint8)), 100 * covered.mean()
-
-
 def test_confluence_of_a_sparse_culture():
     image, covered_pct = culture(cells=25)
 
@@ -213,6 +202,35 @@ def test_a_higher_offset_handles_nearly_empty_images(cells):
     result = analyze_confluence(image, ConfluenceParams(offset_pct=1))
 
     assert result.confluence_pct == pytest.approx(covered_pct, abs=0.5)
+    assert not result.needs_check
+
+
+@pytest.mark.parametrize("cells", [0, 3])
+@pytest.mark.parametrize("equalize", [False, True])
+def test_nearly_empty_images_need_a_check(cells, equalize):
+    image, _ = culture(cells)
+    params = ConfluenceParams(correction=Correction(equalize=equalize))
+
+    result = analyze_confluence(image, params)
+
+    assert result.confluence_pct > 90
+    assert result.measurements()["needs_check"]
+
+
+@pytest.mark.parametrize("cells", [25, 200])
+def test_other_images_do_not_need_a_check(cells):
+    image, _ = culture(cells)
+
+    assert not analyze_confluence(image, ConfluenceParams()).needs_check
+
+
+def test_check_copes_with_a_missing_threshold():
+    image, _ = culture(cells=200)
+    params = ConfluenceParams(
+        correction=Correction(equalize=True), threshold=Threshold.MINIMUM
+    )
+
+    assert analyze_confluence(image, params).confluence_pct > 0
 
 
 def test_dark_stained_cells():

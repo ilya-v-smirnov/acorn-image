@@ -1,6 +1,7 @@
 """The parts of the main window. They know nothing about each other."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,14 @@ from acorn_image.core import CellCountResult, Image, Report, outline_mask
 from acorn_image.core.report import format_value
 from acorn_image.gui.assays import AnyResult, Assay
 from acorn_image.gui.image_view import ImageView, ProfilePlot
+
+
+@dataclass(frozen=True)
+class Mark:
+    """How the analysis of an image went: well, unless there is a text."""
+
+    error: str | None = None
+    warning: str | None = None
 
 
 class FilePanel(QWidget):
@@ -98,8 +107,8 @@ class FilePanel(QWidget):
         self.list.setCurrentRow(self._paths.index(path))
         self.list.blockSignals(False)
 
-    def set_marks(self, marks: Mapping[Path, str | None]) -> None:
-        """Mark analysed images: None stands for success, a text for an error."""
+    def set_marks(self, marks: Mapping[Path, Mark]) -> None:
+        """Mark the analysed images."""
         for row, path in enumerate(self._paths):
             item = self.list.item(row)
             item.setIcon(QIcon())
@@ -107,15 +116,19 @@ class FilePanel(QWidget):
             if path in marks:
                 self.mark(path, marks[path])
 
-    def mark(self, path: Path, error: str | None) -> None:
+    def mark(self, path: Path, mark: Mark) -> None:
         """Mark one image as analysed, if it is in the list."""
         if path not in self._paths:
             return
         item = self.list.item(self._paths.index(path))
         pixmap = QStyle.StandardPixmap
-        icon = pixmap.SP_MessageBoxCritical if error else pixmap.SP_DialogApplyButton
+        icon = pixmap.SP_DialogApplyButton
+        if mark.error:
+            icon = pixmap.SP_MessageBoxCritical
+        elif mark.warning:
+            icon = pixmap.SP_MessageBoxWarning
         item.setIcon(self.style().standardIcon(icon))
-        item.setToolTip(error or str(path))
+        item.setToolTip(mark.error or mark.warning or str(path))
 
 
 class ViewPanel(QWidget):

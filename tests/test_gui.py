@@ -9,6 +9,7 @@ from PIL import Image as PILImage
 from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from samples import culture
 
 from acorn_image.core import Channel, Correction, Threshold, WoundParams
 from acorn_image.gui.app import set_up
@@ -206,6 +207,34 @@ def test_failed_analysis_is_explained_and_can_be_corrected(qtbot, window, tmp_pa
     window.analyse()
     wait(qtbot, window)
     assert window.result.text().startswith("Cells")
+
+
+def test_nearly_empty_image_is_pointed_out(qtbot, window, tmp_path):
+    for name, cells in (("1 empty", 0), ("2 normal", 50)):
+        PILImage.fromarray(culture(cells)[0].pixels).save(tmp_path / f"{name}.png")
+    window.choose_assay(CONFLUENCE)
+    window.open_folder(tmp_path)
+
+    window.analyse_all()
+    wait(qtbot, window)
+    assert window.statusBar().currentMessage() == (
+        "Analysed 2 images: 2 added to the report, 1 to check."
+    )
+    assert "far too high" not in window.result.text()
+    assert "far too high" in window.files.list.item(0).toolTip()
+    assert "far too high" not in window.files.list.item(1).toolTip()
+    report = window.session.report
+    assert [row["needs_check"] for row in report._rows] == [True, False]
+
+    window.files.list.setCurrentRow(0)
+    wait(qtbot, window)
+    assert "far too high" in window.result.text()
+
+    window.session.form.editor("offset_pct").setValue(1)
+    assert "settings have changed" in window.result.text()
+    window.analyse()
+    wait(qtbot, window)
+    assert window.result.text() == "Confluence 0.0 %"
 
 
 def test_changed_settings_mark_the_result_as_outdated(qtbot, window, folder):

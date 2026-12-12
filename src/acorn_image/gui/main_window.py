@@ -33,6 +33,7 @@ from acorn_image.core import (
 from acorn_image.gui.assays import ASSAYS, Assay
 from acorn_image.gui.panels import (
     FilePanel,
+    Mark,
     ReportModel,
     ReportPanel,
     ResultPanel,
@@ -56,13 +57,13 @@ class Session:
         assay: The assay.
         form: Its settings.
         report: Its report.
-        marks: Analysed images: None stands for success, a text for an error.
+        marks: How the analysis of each image went.
     """
 
     assay: Assay
     form: SettingsForm[Any]
     report: ReportModel = field(default_factory=ReportModel)
-    marks: dict[Path, str | None] = field(default_factory=dict)
+    marks: dict[Path, Mark] = field(default_factory=dict)
 
 
 @dataclass
@@ -73,6 +74,7 @@ class Tally:
     done: int = 0
     added: int = 0
     failed: int = 0
+    doubtful: int = 0
     not_saved: int = 0
 
     def message(self) -> str:
@@ -85,6 +87,8 @@ class Tally:
             parts.append(f"{repeated} already there")
         if self.failed:
             parts.append(f"{self.failed} failed")
+        if self.doubtful:
+            parts.append(f"{self.doubtful} to check")
         if self.not_saved:
             parts.append(f"{self.not_saved} outlined images could not be saved")
         return f"Analysed {done}: {', '.join(parts)}."
@@ -333,12 +337,14 @@ class MainWindow(QMainWindow):
         item, session = outcome.item, self._analysed_session
         if session is None:
             return
-        session.marks[item.path] = item.error
+        warning = None if item.result is None else session.assay.warning(item.result)
+        mark = session.marks[item.path] = Mark(item.error, warning)
         if self._batch is not None:
+            self._batch.doubtful += warning is not None
             self._count(self._batch, session, outcome)
             self.files.select_quietly(item.path)
         if session is self.session:
-            self.files.mark(item.path, item.error)
+            self.files.mark(item.path, mark)
             if item.path == self.files.current():
                 self._show_outcome(outcome)
 
@@ -388,8 +394,13 @@ class MainWindow(QMainWindow):
     def _check_outdated(self) -> None:
         if self._outcome is not None:
             outdated = self._outcome.params != self.session.form.params()
-            hint = "The settings have changed. Analyse again to update the result."
-            self.result.set_hint(hint if outdated else "")
+            if outdated:
+                self.result.set_hint(
+                    "The settings have changed. Analyse again to update the result."
+                )
+            else:
+                warning = self.session.assay.warning(self._outcome.item.result)
+                self.result.set_hint(warning or "", error=warning is not None)
 
     def _update_controls(self) -> None:
         in_batch = self._batch is not None

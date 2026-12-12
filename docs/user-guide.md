@@ -23,7 +23,8 @@ To install and start the program, see the [README](../README.md).
    the report. **Stop** ends the analysis early and keeps the results so far.
 6. Go through the images and check each outline. Images with a green tick have been
    analysed, and selecting one shows its outline again, using the current settings. A
-   red cross marks an image that failed. Hold the mouse pointer over it to see why.
+   red cross marks an image that failed, and a warning sign a doubtful result. Hold the
+   mouse pointer over the image to see why.
 7. Click **Export CSV…** to save the report.
 
 JPEG, PNG, TIFF and BMP images can be opened. Files with several frames, such as
@@ -79,8 +80,10 @@ wounds, with different default values.
 the lighting is uneven and cells in dark areas are missed, turn on **Even out local
 contrast**. Leave it off if there are few cells, or empty areas may be taken for cells.
 
-**Images with hardly any cells** can give results close to 100 %. Raise the **Threshold
-offset** to 1 %, and use it for all images you compare. See
+**Images with hardly any cells** can give results close to 100 %. A warning sign in the
+list of images marks results that may be far too high. The same results have `True` in the
+column `needs_check` of the report. Check their outlines. If they include empty areas,
+raise the **Threshold offset** to 1 %, and use it for all images you compare. See
 [how reliable it is](algorithms.md#how-reliable-is-it).
 
 ## Cell counter
@@ -125,6 +128,7 @@ The first columns contain the results:
 | `wound_area_pct`, `wound_area_um2` | Wound area in percent of the image and in µm² |
 | `wound_width_px`, `wound_width_um` | Mean width of the wound |
 | `confluence_pct` | Share of the image covered by cells |
+| `needs_check` | `True` if the confluence may be far too high |
 | `cell_count`, `debris_count` | Numbers of cells and of smaller objects |
 | `mean_cell_area_px`, `sd_cell_area_px` | Mean and standard deviation of the cell area |
 | `mean_cell_area_um2`, `sd_cell_area_um2` | The same in µm² |

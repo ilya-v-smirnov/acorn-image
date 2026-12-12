@@ -4,7 +4,7 @@ Both assays split the image into cells and free space in the same way. The wound
 assay reports the free space, the confluence assay reports the rest.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 import numpy as np
@@ -12,9 +12,12 @@ from numpy.typing import NDArray
 from skimage.morphology import closing, disk, opening, remove_small_objects
 
 from acorn_image.core.correction import Correction, correct
-from acorn_image.core.errors import require
+from acorn_image.core.errors import AnalysisError, require
 from acorn_image.core.images import Image
 from acorn_image.core.threshold import Mode, Threshold, find_threshold, texture
+
+_STRICT_OFFSET_PCT = 1.0
+"""Threshold offset that the noise of a typical empty background stays below."""
 
 
 class Orientation(StrEnum):
@@ -156,13 +159,20 @@ class ConfluenceResult(FreeSpaceResult):
 
     Attributes:
         confluence_pct: Share of the image covered by cells.
+        needs_check: Whether the cells hardly stand out from the background. The
+            confluence may then be far too high, mostly because the image is
+            nearly empty.
     """
 
     confluence_pct: float
+    needs_check: bool = False
 
     def measurements(self) -> dict[str, float]:
         """Return the numbers to put in a report."""
-        return {"confluence_pct": self.confluence_pct}
+        return {
+            "confluence_pct": self.confluence_pct,
+            "needs_check": self.needs_check,
+        }
 
 
 def analyze_wound(image: Image, params: WoundParams) -> WoundResult:
@@ -187,13 +197,42 @@ def analyze_wound(image: Image, params: WoundParams) -> WoundResult:
 def analyze_confluence(image: Image, params: ConfluenceParams) -> ConfluenceResult:
     """Measure the share of the image covered by cells."""
     found = _find_free_space(image, params)
+    confluence_pct = _covered_pct(found)
     return ConfluenceResult(
         found.corrected,
         found.signal,
         found.threshold,
         found.free,
-        confluence_pct=100 - 100 * int(found.free.sum()) / found.free.size,
+        confluence_pct=confluence_pct,
+        needs_check=_may_be_noise(image, params, confluence_pct),
     )
+
+
+def _covered_pct(found: FreeSpaceResult) -> float:
+    return 100 - 100 * int(found.free.sum()) / found.free.size
+
+
+def _may_be_noise(
+    image: Image, params: ConfluenceParams, confluence_pct: float
+) -> bool:
+    """Return whether most of the cells vanish in a slightly stricter analysis.
+
+    The threshold is relative to the image, so if there are hardly any cells, the
+    noise of the background exceeds it.
+    """
+    if params.mode is not Mode.BORDERS:
+        return False
+    strict = replace(
+        params,
+        offset_pct=max(params.offset_pct, _STRICT_OFFSET_PCT),
+        correction=replace(params.correction, equalize=False),
+    )
+    if strict == params:
+        return False
+    try:
+        return _covered_pct(_find_free_space(image, strict)) < confluence_pct / 2
+    except AnalysisError:  # the threshold may not exist without equalisation
+        return False
 
 
 def _find_free_space(image: Image, params: FreeSpaceParams) -> FreeSpaceResult:
