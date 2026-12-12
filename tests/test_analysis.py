@@ -22,6 +22,7 @@ from acorn_image.core import (
     correct,
     count_cells,
     draw_outline,
+    outline_mask,
 )
 
 
@@ -78,6 +79,24 @@ def test_small_objects_are_debris():
     assert result.debris[100, 100]
     assert not result.debris[0, 0]
     assert result.cells[100, 100] == 0
+
+
+def test_specks_much_thinner_than_the_cells_are_ignored():
+    cell = disks([(100, 100)], radius=40).pixels
+    specks = disks([(20, 20), (20, 180)], radius=2).pixels
+
+    result = count_cells(Image(np.maximum(cell, specks)), count_params())
+
+    assert (result.cell_count, result.debris_count) == (1, 0)
+
+
+def test_one_line_separates_touching_cells():
+    image = disks([(100, 80), (100, 98)], radius=10)
+    result = count_cells(image, count_params())
+
+    edges = outline_mask(result.regions)[100, 82:97]
+
+    assert np.count_nonzero(np.diff(edges.astype(int)) == 1) == 1
 
 
 def test_counts_dark_cells_when_inverted():

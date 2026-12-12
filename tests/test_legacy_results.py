@@ -1,7 +1,8 @@
 """The rewritten core must reproduce the numbers of the original program.
 
 ``data/legacy_baseline.json`` was recorded with the original analysis code of 2019
-(revision bfe6776), changed only as needed to run on current libraries.
+(revision bfe6776), changed only as needed to run on current libraries. This
+includes ``threshold_rel=0.1`` for ``corner_peaks``, its default value in 2019.
 """
 
 import csv
@@ -91,3 +92,5 @@ def test_cell_count(name, tmp_path):
         assert getattr(result, key) == pytest.approx(expected[key], rel=1e-6)
     # The photograph is only an approximation, see ``restored_cells``.
     assert result.cell_count == pytest.approx(CELLS[name]["reported_cells"], rel=0.05)
+    objects = result.cell_count + result.debris_count
+    assert objects == pytest.approx(CELLS[name]["reported_objects"], rel=0.05)

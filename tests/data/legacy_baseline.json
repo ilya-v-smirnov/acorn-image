@@ -53,12 +53,12 @@
       "covered_area_pct": 9.52033917091554
     },
     "04": {
-      "objects": 483,
-      "debris": 37,
-      "cells": 446,
-      "mean_cell_area_px": 1531.5470852017938,
-      "sd_cell_area_px": 821.4830520063433,
-      "covered_area_pct": 47.319746176014185
+      "objects": 452,
+      "debris": 15,
+      "cells": 437,
+      "mean_cell_area_px": 1563.1716247139589,
+      "sd_cell_area_px": 838.1219417896535,
+      "covered_area_pct": 47.32224007980492
     }
   }
 }

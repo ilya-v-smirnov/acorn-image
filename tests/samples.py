@@ -20,6 +20,7 @@ CELLS = {
             "mask_filter": "Otsu", "offset_mask": 0, "min_dist": 3,
             "disk_radius": 3, "size_thresh": 25},
         "reported_cells": 2016,
+        "reported_objects": 2074,
     },
     "04": {
         "outlined": "04_counter_000.jpg",
@@ -28,6 +29,7 @@ CELLS = {
             "mask_filter": "Otsu", "offset_mask": -14, "min_dist": 8,
             "disk_radius": 15, "size_thresh": 200},
         "reported_cells": 435,
+        "reported_objects": 444,
     },
 }  # fmt: skip
 

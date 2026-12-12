@@ -19,7 +19,7 @@ def outline_mask(
 ) -> NDArray[np.bool_]:
     """Return True at the pixels that form the edges of ``regions``."""
     require(width >= 1, "Outline width must be at least 1 pixel.")
-    edges: NDArray[np.bool_] = find_boundaries(regions.astype(np.int32), mode="inner")
+    edges: NDArray[np.bool_] = find_boundaries(regions.astype(np.int32), mode="outer")
     if width > 1:
         edges = ndi.maximum_filter(edges, size=width)
     return edges

@@ -222,6 +222,11 @@ class MainWindow(QMainWindow):
         self.report.export_clicked.connect(self.export_report)
         self.report.clear_clicked.connect(self.clear_report)
 
+    @property
+    def busy(self) -> bool:
+        """Whether an analysis is running."""
+        return self._thread is not None
+
     # Choosing what to analyse
 
     def choose_assay(self, index: int) -> None:

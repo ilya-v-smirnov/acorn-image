@@ -14,6 +14,9 @@ from acorn_image.core.errors import require
 from acorn_image.core.images import Image
 from acorn_image.core.threshold import Threshold, find_threshold
 
+_MIN_RELATIVE_DEPTH = 0.1
+"""Objects thinner than this share of the thickest one are ignored as noise."""
+
 
 @dataclass(frozen=True, kw_only=True)
 class CellCountParams:
@@ -153,6 +156,7 @@ def _split_objects(
         depth,
         min_distance=params.min_distance,
         footprint=disk(params.separation_radius),
+        threshold_rel=_MIN_RELATIVE_DEPTH,
     )
     is_centre = np.zeros(seeds.shape, dtype=bool)
     is_centre[tuple(centres.T)] = True
