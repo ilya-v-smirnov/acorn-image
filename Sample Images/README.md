@@ -8,8 +8,7 @@ Choose one of these folders with the first **Browse** button.
 | `Confluent` | Four cultures of different density | Cell Confluent |
 | `Adhesion` | Six fluorescence images of monocytic cells on endothelial cells | Cell Counter |
 
-The `Results` folders hold outlines and reports saved by the program in 2019.
-The photographs for `Cells/Results` are not included.
+`Wounds/Results` holds the outlines and the report saved by the program in 2019.
 
 ## Adhesion
 
