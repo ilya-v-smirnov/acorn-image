@@ -39,6 +39,7 @@ class CellConfluentAssayView(AssayView):
         self.img_titles = ['Corrected Image', 'Image Slice', 'Outlined Cells']
         self.img_scales = [True, False, False]
         self.img_filename_suffix = 'confluent'
+        self.default_border_size = 3
         self.image_correction_model = ImageCorrectionCellConfluent
         super().__init__(parent, **kwargs)
         self.image_row.buttons[0].slider_respond = self.slider_respond

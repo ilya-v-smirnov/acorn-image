@@ -38,5 +38,6 @@ class CellCounterView(AssayView):
         self.additional_panel = CellCounterParameters
         self.img_titles = ['Corrected Image', 'Debris', 'Cells']
         self.img_filename_suffix = 'counter'
+        self.default_border_size = 1
         self.image_correction_model = ImageCorrectionCellCounterModel
         super().__init__(parent, **kwargs)

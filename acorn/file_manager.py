@@ -51,11 +51,11 @@ class ImageFileMixin:
 
     def _next_file(self):
         self.image_index += 1
-        self.current_image = self.images[self.image_index]
+        self.current_image = self.set_current_image()
 
     def _previous_file(self):
         self.image_index -= 1
-        self.current_image = self.images[self.image_index]
+        self.current_image = self.set_current_image()
 
     @staticmethod
     def _fext(filename):
@@ -63,6 +63,7 @@ class ImageFileMixin:
         return os.path.splitext(filename)[-1].lower()
     
     def _find_images(self):
+        self.image_index = 0
         files = os.listdir(self.path)
         if self.recursive:
             for folder, subfolder, files in os.walk(self.path):

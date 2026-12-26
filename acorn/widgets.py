@@ -47,10 +47,10 @@ class ValidatedMixin:
         if event == 'focusout':
             self._focusout_invalid(event=event)
         elif event == 'key':
-            self._key_invalid(self, proposed=proposed, current=current,
+            self._key_invalid(proposed=proposed, current=current,
                     char=char, event=event, index=index, action=action)
                                     
-    def _focusout_invalid(self):
+    def _focusout_invalid(self, event):
         self._toggle_error(True)
         
     def _key_invalid(self, proposed, current, char, event, index, action):
@@ -76,34 +76,27 @@ class ValidatedSpinbox(ValidatedMixin, ttk.Spinbox):
                           .as_tuple()
                           .exponent)
 
-    def _key_validate(self, action, index, char, proposed, current, **kwargs):
-        valid = True
-        min_val = self.cget('from')
-        max_val = self.cget('to')
-        no_negative = min_val >= 0
-        no_decimal = self.precision >= 0
+    def _key_validate(self, action, proposed, **kwargs):
         if action == "0":
             return True
-        if any([
-                (char not in '-1234567890.'),
-                (char == '-' and (no_negative or index != '0')),
-                (char == '.' and (no_decimal or '.' in current)),
-                (char == '0' and (current == '0' or current == '-0'))
-               ]):
+        min_val = float(self.cget('from'))
+        max_val = float(self.cget('to'))
+        # The whole text is checked, so that values can also be pasted.
+        if any(char not in '-1234567890.' for char in proposed):
             return False
-        if proposed in '-.':
+        if '-' in proposed[1:] or (proposed.startswith('-') and min_val >= 0):
+            return False
+        if proposed.count('.') > 1 or ('.' in proposed and self.precision >= 0):
+            return False
+        if proposed in ('', '-', '.', '-.'):
             return True
-        proposed = Decimal(proposed)
-        proposed_precision = proposed.as_tuple().exponent
-        
-        if any([
-                (proposed > max_val),
-                (proposed < min_val),
-                (proposed_precision < self.precision)
-               ]):
+        value = Decimal(proposed)
+        # A value below a positive minimum may be the beginning of a valid one,
+        # such as "0" of "0.5". It is checked when the field loses the focus.
+        if value > max_val or (min_val < 0 and value < min_val):
             return False
-        return valid
-                
+        return value.as_tuple().exponent >= self.precision
+
     def _focusout_validate(self, event):
         valid = True
         value = self.get()
@@ -112,8 +105,11 @@ class ValidatedSpinbox(ValidatedMixin, ttk.Spinbox):
             valid = False
         else:
             try:
-                Decimal(value)
+                number = float(value)
             except ValueError:
+                number = None
+            if number is None or not (float(self.cget('from')) <= number
+                                      <= float(self.cget('to'))):
                 self.error.set('Invalid value: {}'.format(value))
                 valid = False
         return valid
@@ -224,7 +220,7 @@ class LabeledWidget(tk.Frame):
 class ImageButton(ttk.Button):
     def __init__(self, parent, PILimg=None, res=(300, 200),
                  *args, **kwargs):
-        self.res = res
+        self.res = self.base_res = res
         self.img = PILimg or self._default_image()
         self.icon = ImageTk.PhotoImage(self._make_icon(self.img, self.res))
         super().__init__(parent, image=self.icon,
@@ -246,7 +242,7 @@ class ImageButton(ttk.Button):
         
     @staticmethod
     def _make_icon(PILimg, res):
-        img = PILimg.resize(res, Image.ANTIALIAS)
+        img = PILimg.resize(res, Image.LANCZOS)
         return img
 
     @backend_switcher
@@ -270,6 +266,12 @@ class ImageButton(ttk.Button):
 
     def get_icon_res(self):
         return self.res
+
+    def rescale(self, factor):
+        res = tuple(int(round(side * factor)) for side in self.base_res)
+        if res != self.res:
+            self.res = res
+            self.configure_image_button(self.img)
 
     def update_image_button(self, PILicon):
         self.icon = ImageTk.PhotoImage(PILicon)
@@ -327,6 +329,13 @@ class ImageButtonWithScale(tk.Frame):
 
     def slider_respond(self, position):
         pass
+
+    def rescale(self, factor):
+        self.scale.configure(width=int(round(5 * factor)),
+                             sliderlength=int(round(10 * factor)))
+        # The picture was just resized, so the row has to be drawn again.
+        if self.active_slider and str(self.scale['state']) != 'disabled':
+            self._move_slider(self.scale.get())
 
     def set_slider(self, position):
         self.active_slider = True

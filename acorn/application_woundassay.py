@@ -31,7 +31,7 @@ class WoundAssayButtonCommands(CommonButtonCommands):
             stat_text = "Wound Area: " + str(round(stat[0], 1)) + '%'
             self.set_image_row(images,
                         subtitles=['', '', stat_text],
-                        img_mode=['P', 'RGB', 'RGB'])
+                        img_mode=['L', 'RGB', 'RGB'])
             self.set_widgets({'channel': self.image.channel})
             if not self.draw_progress:
                 self.destroy_wait_window()

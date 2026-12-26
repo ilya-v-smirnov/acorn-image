@@ -5,6 +5,8 @@
 
 import os
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 
 class Model:
     
@@ -240,7 +242,7 @@ class AppModel(Model):
     
     def __init__(self):
         super().__init__()
-        path_to_samples = os.path.join(os.getcwd(), 'Sample Images')
+        path_to_samples = os.path.join(ROOT, 'Sample Images')
         if os.path.exists(path_to_samples):
             self.model['default_folder'] = path_to_samples
         else:

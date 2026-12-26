@@ -1,10 +1,14 @@
 
+import ctypes
+import os
+import sys
 import tkinter as tk
 from tkinter import ttk
+from . import scaling
 from .application_cellcounter import CellCounterApp
 from .application_woundassay import WoundAssay
 from .application_cellconfluent import CellConfluentAssay
-from .models import AppModel
+from .models import AppModel, ROOT
 
 
 class MainView(tk.Frame):
@@ -15,7 +19,7 @@ class MainView(tk.Frame):
         self.wound_assay_view = None
         super().__init__(parent, *args, **kwargs)
         title = ttk.Label(self, text='Acorn Image', 
-                         font=("TkDefaultFont", 16))
+                         font="AcornTitleFont")
         button_wound_assay = ttk.Button(self, text='Wound Assay',
                                         command=self.start_wound_assay)
         button_cell_counter = ttk.Button(self, text='Cell Counter',
@@ -30,36 +34,71 @@ class MainView(tk.Frame):
     def start_cell_counter(self):
         self.cell_counter_view = tk.Toplevel(self)
         self.cell_counter_view.title('Cell Counter')
-        self.cell_counter_view.resizable(width=False, height=False)
         cell_counter = CellCounterApp(self.cell_counter_view, **self.app_model())
         cell_counter.pack()
-        self.cell_counter_view.grab_set()
+        self._finish_window(self.cell_counter_view)
 
     def start_wound_assay(self):
         self.wound_assay_view = tk.Toplevel(self)
         self.wound_assay_view.title('Wound Assay')
-        self.wound_assay_view.resizable(width=False, height=False)
         wound_assay = WoundAssay(self.wound_assay_view, **self.app_model())
         wound_assay.pack()
-        self.wound_assay_view.grab_set()
+        self._finish_window(self.wound_assay_view)
 
     def start_cell_confluent(self):
         self.confluent_assay_view = tk.Toplevel(self)
         self.confluent_assay_view.title('Cell Confluent Assay')
-        self.confluent_assay_view.resizable(width=False, height=False)
         confluent_assay = CellConfluentAssay(self.confluent_assay_view, **self.app_model())
         confluent_assay.pack()
-        self.confluent_assay_view.grab_set()
+        self._finish_window(self.confluent_assay_view)
+
+    def _finish_window(self, window):
+        scaling.apply(window)
+        scaling.ResizableWindow(window)
+        window.grab_set()
+
+
+# Height of an assay window with its title bar, in pixels without scaling.
+ASSAY_HEIGHT = 760
+
+
+def too_tall_for_screen():
+    """
+    Tells whether Windows scaling makes the assay windows taller than the screen.
+    Has to be called before the process is declared DPI aware.
+    """
+    if sys.platform != 'win32':
+        return False
+    area = (ctypes.c_long * 4)()  # left, top, right, bottom
+    SPI_GETWORKAREA = 48
+    ctypes.windll.user32.SystemParametersInfoW(SPI_GETWORKAREA, 0, area, 0)
+    return area[3] - area[1] < ASSAY_HEIGHT
 
 
 class AcornImage(tk.Tk):
     
     def __init__(self, *args, **kwargs):
+        shrink = too_tall_for_screen()
+        if shrink:
+            # Windows then stops enlarging the windows.
+            ctypes.windll.user32.SetProcessDPIAware()
         super().__init__(*args, **kwargs)
+        if shrink:
+            # Text keeps its size relative to the images, which are set in pixels.
+            self.tk.call('tk', 'scaling', 96 / 72)
         self.title('Acorn Image')
-        self.geometry('250x150')
+        scaling.init(self)
+        # Widened after shrinking, or the title does not fit in the title bar.
+        self.base_size = (370 if shrink else 250), 150
+        self.fit_main_window()
         self.resizable(width=False, height=False)
-        ico = tk.PhotoImage(file = 'acorn.png')
+        ico = tk.PhotoImage(file = os.path.join(ROOT, 'acorn.png'))
         self.iconphoto(True, ico)
         self.mainview = MainView(self)
         self.mainview.pack()
+
+    def fit_main_window(self):
+        width, height = self.base_size
+        # Not narrower than designed, so that the title stays readable.
+        width = max(width, scaling.scaled(width))
+        self.geometry('{}x{}'.format(width, scaling.scaled(height)))

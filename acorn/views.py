@@ -1,7 +1,9 @@
 
 import tkinter as tk
 from tkinter import ttk, filedialog
+import tkinter.messagebox as tkmessagebox
 from PIL import Image
+from . import scaling
 from . import widgets as w
 from .models import FileManagerModel, ImageCorrectionDefaultModel
 import os
@@ -174,10 +176,14 @@ class FileManager(ImageFileMixin, FramePanel):
         return os.path.join(self.path, fileName)
         
     def next_file(self):
+        if not self.images:
+            return
         self._next_file()
         self.widgets['file'].set(self.current_image)
 
     def previous_file(self):
+        if not self.images:
+            return
         self._previous_file()
         self.widgets['file'].set(self.current_image)
                     
@@ -188,7 +194,8 @@ class FileManager(ImageFileMixin, FramePanel):
         return os.path.splitext(file_name)[0]
 
     def set_file_name(self):
-        filename = os.path.basename(self.images[self.image_index])
+        # The name keeps its subfolder when the search is recursive.
+        filename = self.images[self.image_index]
         self.widgets['file'].set(filename)
         
     def get_save_images_status(self):
@@ -265,14 +272,14 @@ class ImageRow(tk.Frame):
         pars = zip(images, scales, titles, self.subtitles)
         for i, (img, scale, title, subtitl) in enumerate(pars):
             ttk.Label(self, text=title,
-                     font=("TkDefaultFont", 12)).grid(row=0, column=i)
+                     font="AcornCaptionFont").grid(row=0, column=i)
             if scale:
                 self.buttons.append(w.ImageButtonWithScale(self, img, res))
             else:
                 self.buttons.append(w.ImageButton(self, img, res))
             self.buttons[i].grid(row=1, column=i, **sticky_pad)
             self.sub_labels.append(ttk.Label(self,
-                                   text=subtitl, font=("TkDefaultFont", 12)))
+                                   text=subtitl, font="AcornCaptionFont"))
             self.sub_labels[i].grid(row=2, column=i)
 
     def configure_subtitles(self, subtitles):
@@ -299,7 +306,7 @@ class TableView(tk.Toplevel):
     def __init__(self, parent, table, columns=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
         self.grab_set()
-        self.title = 'Report'
+        self.title('Report')
         self.table = table
         self.columns = columns or list(self.table[0].keys())
         self.tree = ttk.Treeview(self, columns=self.columns)
@@ -320,7 +327,8 @@ class TableView(tk.Toplevel):
     
     def _make_columns(self):
         for col in self.columns:
-            self.tree.column(col, width=75, minwidth=75, stretch=True)
+            width = scaling.scaled(75)
+            self.tree.column(col, width=width, minwidth=width, stretch=True)
             self.tree.heading(col, text=col, anchor=tk.CENTER)
     
     def _make_rows(self):
@@ -504,7 +512,7 @@ class AssayView(ButtonPanel, tk.Frame):
     def _draw_view(self,):
         sticky_pad = {'sticky':tk.W+tk.E, 'padx':5, 'pady':2}
         ttk.Label(self, text=self.title,
-                  font=("TkDefaultFont", 16)
+                  font="AcornTitleFont"
                   ).grid(row=0, columnspan=2)
         left_panel = tk.Label(self)
         self.file_manager = FileManager(left_panel,
@@ -545,6 +553,8 @@ class AssayView(ButtonPanel, tk.Frame):
             self.activate_apply_apply_all()
         else:
             self.deactivate_apply_apply_all()
+            self.deactivate_next()
+            self.deactivate_previous()
 
     def set_image(self, image):
         self.img_view.configure(image)
@@ -567,8 +577,16 @@ class AssayView(ButtonPanel, tk.Frame):
 
     def show_image(self):
         img_path = self.get_image_path()
+        # The newly selected image has not been analysed yet.
+        self.deactivate_add_to_report()
+        self.deactivate_view_images()
         if img_path: # not None
-            self._select_image(img_path)
+            try:
+                self._select_image(img_path)
+            except Exception as e:
+                self.image = None
+                self.img_view.set_default_image()
+                tkmessagebox.showerror('Error!', str(e), parent=self)
         else: 
             self.img_view.set_default_image()
 
@@ -604,6 +622,7 @@ class AssayView(ButtonPanel, tk.Frame):
         self.image_row.configure_subtitles(['', '', ''])
 
     def _get_geom_pop_window(self, width, height):
+        width, height = scaling.scaled(width), scaling.scaled(height)
         rootx, rooty = self.winfo_rootx(), self.winfo_rooty()
         root_width, root_height = self.winfo_width(), self.winfo_height()
         pos_x = int(rootx + root_width/2 - width/2)
@@ -645,7 +664,7 @@ class AssayView(ButtonPanel, tk.Frame):
                                 fg='red')
         self.file_counter.grid(row=1, column=0, sticky=tk.N+tk.S)
         self.progressbar = ttk.Progressbar(self.progress_window, orient=tk.HORIZONTAL, 
-                                           length=270, mode='determinate')
+                                           length=scaling.scaled(270), mode='determinate')
         self.progressbar.grid(row=2, column=0, sticky=tk.W+tk.E, padx=10, pady=5)
         self.progressbar['value'] = 0
         self.update()

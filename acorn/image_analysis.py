@@ -5,7 +5,8 @@ from PIL import Image, ImageEnhance
 from PIL.ImageOps import invert
 from PIL.ImageFilter import GaussianBlur
 from skimage.filters import threshold_otsu, threshold_mean, threshold_minimum
-from skimage.morphology import watershed, binary_opening, binary_closing
+from skimage.segmentation import watershed
+from skimage.morphology import binary_opening, binary_closing
 from skimage.morphology import disk, remove_small_objects
 from scipy import ndimage as ndi
 from skimage.filters import sobel, roberts
@@ -179,7 +180,7 @@ class BinaryImage(CorrectedImage):
         plt.show()
       
     def get_image_slice(self, position=50):
-        y_slice = int(self.height*position/100)
+        y_slice = min(int(self.height*position/100), self.height - 1)
         im_slice = self.pre_binary[y_slice,]
         x = np.arange(len(im_slice))
         fig = plt.figure(figsize=plt.figaspect(self.height/self.width))
@@ -361,9 +362,12 @@ class CellCounter:
                                 offset=self.offset_mask, **kwargs)      
         distance = ndi.distance_transform_edt(self.img_binary)
         foot_print = disk(self.disk_radius)
-        peaks = corner_peaks(distance, indices=False,
+        coords = corner_peaks(distance,
                              min_distance=int(self.min_dist),
-                             footprint=foot_print)
+                             footprint=foot_print,
+                             threshold_rel=0.1)
+        peaks = np.zeros(distance.shape, dtype=bool)
+        peaks[tuple(coords.T)] = True
         markers = ndi.label(peaks)[0]
         self.img_labeled = watershed(-distance, markers,
                                  mask=self.img_binary_mask,
@@ -395,6 +399,9 @@ class CellCounter:
                    'mean_cell_size', 'sd_cell_size', 'confl']
         d = dict()
         for head, st in zip(headers, stat):
+            if np.isnan(st):  # no cells, so they have no size
+                d[head] = ''
+                continue
             d[head] = st if st == int(st) else round(st, 2)
         return d
 

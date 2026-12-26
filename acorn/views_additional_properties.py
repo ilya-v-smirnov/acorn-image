@@ -1,5 +1,6 @@
 
 import tkinter as tk
+from . import scaling
 from .views import FramePanel
 from .models import BorderPropertiesModel
 from tkinter.colorchooser import askcolor
@@ -68,7 +69,7 @@ class AdditionalPropertis(tk.Toplevel):
         super().grab_set()
         self.parent = parent
         title_lab = tk.Label(self, text='Additional Properties',
-                                font=("TkDefaultFont", 14))
+                                font="AcornDialogFont")
         title_lab.grid(row=0, column=0, columnspan=3, **self.sticky_pad)
         self.bord_prop = BorderProperties(self, border_size=border_size,
                                 border_color=border_color)
@@ -82,8 +83,15 @@ class AdditionalPropertis(tk.Toplevel):
         ok_button.grid(row=0, column=0, **self.sticky_pad)
         cancel_button = tk.Button(button_frame, text='Cancel', command=self._cancel_cmd)
         cancel_button.grid(row=0, column=1, **self.sticky_pad)
+        scaling.apply(self)
     
     def _ok_cmd(self):
+        # Read the values now, the widgets are destroyed with the window.
+        self.values = {'border_size': int(self.bord_prop.get_input()['border_size'])}
+        if self.bord_prop.border_color:
+            self.values['border_color'] = self.bord_prop.border_color
+        self.parent.input_panels = [p for p in self.parent.input_panels
+                                    if not isinstance(p, AdditionalPropertis)]
         self.parent.input_panels.append(self)
         self._cancel_cmd()
 
@@ -92,8 +100,4 @@ class AdditionalPropertis(tk.Toplevel):
         self.parent.grab_set()
 
     def get_input(self):
-        panels = [self.bord_prop, self.img_save_prop]
-        inp = dict()
-        for p in panels:
-            inp = {**inp, **p.get_input()}
-        return inp
+        return dict(self.values)

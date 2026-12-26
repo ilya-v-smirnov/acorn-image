@@ -12,10 +12,7 @@ def fig2array(fig):
     Converts matplotlib plot into numpy array.
     """
     fig.canvas.draw()
-    w, h = fig.canvas.get_width_height()
-    arr = np.frombuffer(fig.canvas.tostring_rgb(), dtype=np.uint8)
-    arr.shape = (h, w, 3)
-    return arr  
+    return np.asarray(fig.canvas.buffer_rgba())[..., :3].copy()
 
 
 def get_threshold(img, threshold_fun, offset_perc=0, **kwargs):
@@ -84,11 +81,13 @@ def backend_switcher(fun):
    
    
 def save_csv(table, fieldnames, filename):
-    with open(filename, "w", newline="") as csvfile:
+    with open(filename, "w", newline="", encoding="utf-8-sig") as csvfile:
             writer = csv.DictWriter(csvfile, delimiter=";",
                                     fieldnames=fieldnames)
             writer.writeheader()
             for row in table:
+                # The report itself must stay as it was.
+                row = dict(row)
                 for key in row.keys():
                     if key == 'file':
                         row[key] = row[key].replace('/', '\\')

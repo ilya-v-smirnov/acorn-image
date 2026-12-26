@@ -33,7 +33,7 @@ class CellCounterButtonCommands(CommonButtonCommands):
             n_cells = 'Number of cells:' + str(stat[2])
             self.set_image_row(images,
                         subtitles=[n_obj, n_deb, n_cells],
-                        img_mode=['P', 'P', 'RGB'])
+                        img_mode=['L', 'L', 'RGB'])
             self.set_widgets({'channel': self.image.binary_im.channel})
             if not self.draw_progress:
                 self.wait_window.destroy()
