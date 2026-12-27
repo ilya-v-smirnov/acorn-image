@@ -1,10 +1,10 @@
-# acorn-image
+# Acorn Image
 
-DESCRIPTION
-===========
+A desktop program (Python, Tkinter, scikit-image) that measures cells in JPEG micrographs: the wound
+healing (scratch) assay, cell counting and confluence. Every result is drawn on the image so that it can
+be checked, and saved as a CSV table together with the settings used.
 
-Acorn Image is a desktop program that measures cells in JPEG micrographs. It performs
-three tasks, each in its own window:
+![Main window](docs/images/window_main.png)
 
 | Task | Window | Result |
 | --- | --- | --- |
@@ -12,21 +12,23 @@ three tasks, each in its own window:
 | [Cell counting](#cell-counting) | Cell Counter | Number and size of cells |
 | [Confluence estimation](#confluence-estimation) | Cell Confluent | Share of the image covered by cells |
 
-![Main window](docs/images/window_main.png)
+Images can be processed one at a time or a whole folder at once. The
+[project summary](docs/project-summary.md) describes the experiments the program was used for.
 
-Images can be processed one at a time or a whole folder at once. Every result is drawn on
-the image, so that it can be checked, and can be saved as a table together with the
-settings used.
+## Quick start
 
-See also the [project summary](docs/project-summary.md), which describes the experiments
-the program was used for.
+Python 3.12 or newer with Tkinter:
 
+```
+python -m pip install -r requirements.txt
+python acorn_app.py
+```
 
-TASKS
-=====
+Then open one of the folders in [Sample Images](Sample%20Images/README.md) with the first **Browse** button.
 
-Wound healing assay
--------------------
+## Tasks
+
+### Wound healing assay
 
 Measures the cell-free gap left by a scratch in a cell layer, to follow how cells migrate
 into it.
@@ -53,8 +55,7 @@ Main settings (Wound Parameters):
 | Min wound, % | Smaller free areas are treated as gaps between cells |
 | Min objects, % | Smaller objects inside the wound are ignored |
 
-Cell counting
--------------
+### Cell counting
 
 Counts cells that are brighter than the background, such as fluorescently labelled cells,
 and separates cells that touch. For dark cells tick **Inverse Image**.
@@ -83,8 +84,7 @@ Main settings (Cell Counting Parameters):
 The `Minimum` filter needs cells that stand out clearly from the background. If it fails,
 choose `Otsu`.
 
-Confluence estimation
----------------------
+### Confluence estimation
 
 Estimates what share of the image is covered by cells.
 
@@ -100,15 +100,9 @@ The settings are those of the wound healing assay, with other defaults; **Free s
 takes the place of Min wound. On images with few cells **Equal. exposure**, which is on by
 default, can take empty areas for cells and overestimate confluence. Check the outline.
 
+## Usage
 
-USAGE
-=====
-
-To start the application, run:
-
-    python acorn_app.py
-
-and choose the task in the main window. Then:
+Choose the task in the main window. Then:
 
 1. Press the first **Browse** button and choose the folder with images. Tick **Recursive**
    to include its subfolders.
@@ -129,22 +123,36 @@ Other functions:
 - The windows of the assays can be resized by dragging their borders or maximized.
   Pictures, text and spacing change together, so the proportions stay the same.
 
+## Sample images
+
 Sample images for all three tasks are in the folder
-[Sample Images](<Sample Images/README.md>). For those in `Adhesion`, set **Binary filter**
+[Sample Images](Sample%20Images/README.md). For those in `Adhesion`, set **Binary filter**
 to `Otsu`.
 
+## Limitations
 
-REQUIREMENTS
-============
-Python 3.12 or newer with Tkinter, and the libraries in `requirements.txt`:
+- Check the outlines, and use the same settings for all images of an experiment.
+- The results have not been compared with manual counts.
+- Areas and widths are in pixels or percent of the image; the program does not convert them to µm.
 
-    python -m pip install -r requirements.txt
+## History
 
-The program was written in 2019 for Python 3.7.
+- **2019.** Written by Ilya Smirnov in the Hybridoma Technology Laboratory of the Russian Research Center
+  for Radiology and Surgical Technologies, to replace an earlier R script with a program that colleagues
+  could use. It measured the migration of EA.hy926 endothelial cells and the adhesion of CFSE-labelled
+  monocytic cells to them. The image analysis in
+  [Stolbovaya et al., 2020](https://doi.org/10.1134/S1990519X20010095) was done with the earlier R script,
+  not with this program.
+- **2026.** Updated with AI coding assistance (Claude) to run on current versions of the libraries, to fit
+  scaled screens and resize, and to fix several bugs. On the seven sample wound images, the wound areas
+  agree with those saved by the 2019 version (`Sample Images/Wounds/Results/report.csv`) within
+  0.1 percentage points.
 
+## Author
 
-AUTHOR INFORMATION
-==================
+Ilya V. Smirnov ([ORCID 0000-0002-1341-825X](https://orcid.org/0000-0002-1341-825X)). Questions and bug
+reports: [GitHub issues](https://github.com/ilya-v-smirnov/acorn-image/issues).
 
-Ilya V Smirnov, 2019
-Hybridoma Technology Laboratory, Russian Research Center for Radiology and Surgical Technologies named after acad. A.M. Granov.
+## License
+
+MIT, see [LICENSE](LICENSE).
